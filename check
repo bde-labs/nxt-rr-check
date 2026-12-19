@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t .
+python3 -B - <<'PY'
+import os
+import sys
+
+for root, dirs, files in os.walk('.', followlinks=False):
+    for name in dirs + files:
+        path = os.path.join(root, name)
+        if os.path.islink(path):
+            print('symlink in tree: ' + path, file=sys.stderr)
+            sys.exit(1)
+        if name == '__pycache__' and os.path.isdir(path):
+            print('cache in tree: ' + path, file=sys.stderr)
+            sys.exit(1)
+    if '.git' in dirs:
+        dirs.remove('.git')
+    for name in files:
+        path = os.path.join(root, name)
+        with open(path, 'rb') as stream:
+            data = stream.read()
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError:
+            print('non-UTF-8 file: ' + path, file=sys.stderr)
+            sys.exit(1)
+        if b'\0' in data:
+            print('NUL in file: ' + path, file=sys.stderr)
+            sys.exit(1)
+PY

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nxt-rr-check"
+version = "0.1.0"
+description = "Check one saved NXT line for the next name and the type bitmap."
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["dns", "nxt", "dnssec", "bitmap", "mnemonic", "offline"]
+
+[project.scripts]
+nxt-rr-check = "nxt_rr_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/nxt-rr-check"
+Issues = "https://github.com/bde-labs/nxt-rr-check/issues"
+
+[tool.setuptools]
+packages = ["nxt_rr_check"]
